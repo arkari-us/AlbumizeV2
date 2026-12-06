@@ -4,7 +4,6 @@
 		"strict": true,
 		"module": "ESNext",
 		"moduleResolution": "bundler",
-		"skipLibCheck": true,
-		"outDir": "dist"
+		"skipLibCheck": true
 	}
 }

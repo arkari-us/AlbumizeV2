@@ -22,6 +22,32 @@ export const userRoutes: FastifyPluginAsyncTypebox = async function (
 	fastify,
 	opts,
 ) {
+	//user data
+	fastify.get("", async (request, reply) => {
+		if (!request.session || !request.session.userId) {
+			return reply.send({ data: { userid: "", username: "" } });
+		}
+
+		return reply.send({
+			data: {
+				userid: request.session.userId,
+				username: request.session.userName,
+			},
+			status: 200,
+		});
+	});
+
+	//logout
+	fastify.delete("/", async (request, reply) => {
+		request.session.userId = undefined;
+		request.session.userName = undefined;
+		request.session.accessToken = undefined;
+		request.session.refreshToken = undefined;
+		request.session.expires = undefined;
+
+		return reply.send({ data: { userid: "", username: "" }, status: 200 });
+	});
+
 	fastify.get("/auth", async (request, reply) => {
 		const state = createStateString();
 		const query = querystring.stringify({
@@ -36,6 +62,25 @@ export const userRoutes: FastifyPluginAsyncTypebox = async function (
 		return reply.redirect(
 			"https://accounts.spotify.com/authorize?" + query,
 		);
+	});
+
+	fastify.delete("/auth", async (request, reply) => {
+		const userId = request.session?.userId;
+		if (!userId) {
+			return reply.status(401).send({ err: "No session", status: 401 });
+		}
+
+		await User.findOneAndDelete({ userid: userId });
+		await request.session.destroy();
+
+		return reply
+			.clearCookie("sessionId", {
+				domain: process.env.COOKIE_DOMAIN,
+				path: process.env.COOKIE_PATH,
+				secure: true,
+				httpOnly: true,
+			})
+			.send(true);
 	});
 
 	fastify.get("/auth/callback", async (request, reply) => {
@@ -101,7 +146,7 @@ export const userRoutes: FastifyPluginAsyncTypebox = async function (
 		request.session.refreshToken = spotifyKeys.data.refresh_token;
 		request.session.accessToken = spotifyKeys.data.access_token;
 		request.session.expires =
-			spotifyKeys.data.expires_in + new Date().getTime();
+			new Date().getTime() + spotifyKeys.data.expires_in * 1000;
 
 		const keys = {
 			userid: userid,

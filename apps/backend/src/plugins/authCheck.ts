@@ -58,7 +58,9 @@ export const authCheck: FastifyPluginAsyncTypebox = async function (
 			.then((spotifyKeys) => {
 				const keys = {
 					accessToken: spotifyKeys.data.access_token,
-					expires: new Date().getTime() + spotifyKeys.data.expires_in,
+					expires:
+						new Date().getTime() +
+						spotifyKeys.data.expires_in * 1000,
 				};
 				return keys;
 			})
