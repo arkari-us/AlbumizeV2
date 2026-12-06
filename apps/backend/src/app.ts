@@ -57,14 +57,14 @@ export default async function app(
 	});
 
 	// Register route plugins
-	const apiPath = (process.env.API_PATH ?? "").replace(/\/+$/, "");
+	const apiPath = process.env.API_PATH ?? "";
 	fastify.register(userRoutes, { prefix: `${apiPath}/user` });
 	fastify.register(albumRoutes, { prefix: `${apiPath}/albums` });
 	fastify.register(playlistRoutes, {
 		prefix: `${apiPath}/playlists`,
 	});
 
-	fastify.get("/api", async (request, reply) => {
+	fastify.get(apiPath || "/", async (request, reply) => {
 		return reply.send({ hello: "world" });
 	});
 }
