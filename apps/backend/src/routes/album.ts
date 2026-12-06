@@ -66,10 +66,12 @@ export const albumRoutes: FastifyPluginAsyncTypebox = async function (
 		albumData.data.tracks.items.forEach((item: any) => {
 			if (item.track) {
 				let album = item.track.album;
-				album.alreadyExported = exportedAlbums.includes(
-					item.track.album.id,
-				);
-				albums.push(album);
+				if (!albums.some((a) => a.id === album.id)) {
+					album.alreadyExported = exportedAlbums.includes(
+						item.track.album.id,
+					);
+					albums.push(album);
+				}
 			}
 		});
 

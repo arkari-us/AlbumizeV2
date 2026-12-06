@@ -5,10 +5,11 @@
 	"description": "Albumize backend",
 	"license": "ISC",
 	"author": "",
-	"main": "index.js",
+	"main": "server.js",
 	"scripts": {
 		"build": "node build.mjs",
-		"start": "npm run build && node dist/index.js",
+		"build:prod": "node build.mjs --prod",
+		"start": "npm run build && node dist/app.js",
 		"test": "echo \"Error: no test specified\" && exit 1"
 	},
 	"dependencies": {
