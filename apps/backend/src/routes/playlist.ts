@@ -37,7 +37,7 @@ export const playlistRoutes: FastifyPluginAsyncTypebox = async function (
 			};
 
 			const playlistResponse = await axios.post(
-				`https://api.spotify.com/v1/users/${request.session.userid}/playlists`,
+				`https://api.spotify.com/v1/users/${request.session.userId}/playlists`,
 				query,
 				{ headers },
 			);
@@ -89,11 +89,13 @@ export const playlistRoutes: FastifyPluginAsyncTypebox = async function (
 				);
 			}
 
-			return User.findOneAndUpdate(
+			await User.findOneAndUpdate(
 				{ userid: request.session.userId },
 				{ $addToSet: { exportList: { $each: albums } } },
 				upsertOptions,
 			);
+
+			return reply.send({ id: playlistResponse.data.id });
 		},
 	);
 

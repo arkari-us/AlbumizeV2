@@ -7,6 +7,7 @@ import app from "./app";
 
 const fastify = Fastify({
 	logger: true, // TODO: update to log to database
+	trustProxy: "127.0.0.1",
 	connectionTimeout: 120000,
 	requestTimeout: 60000,
 	keepAliveTimeout: 10000,
