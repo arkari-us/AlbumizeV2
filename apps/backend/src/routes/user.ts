@@ -70,7 +70,7 @@ export const userRoutes: FastifyPluginAsyncTypebox = async function (
 			return reply.status(401).send({ err: "No session", status: 401 });
 		}
 
-		await User.findOneAndDelete({ userId });
+		await User.findOneAndDelete({ userid: userId });
 		await request.session.destroy();
 
 		return reply
